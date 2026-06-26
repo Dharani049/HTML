@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CRUD Members</title>
+    <style>
+        body{
+            font-family:Arial,sans-serif;
+            margin:20px;
+        }
+
+        h2{
+            text-align:center;
+        }
+
+        input{
+            padding:8px;
+            margin:5px;
+        }
+
+        button{
+            padding:8px 12px;
+            cursor:pointer;
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+            margin-top:20px;
+        }
+
+        th,td{
+            border:1px solid #ddd;
+            padding:10px;
+            text-align:center;
+        }
+
+        th{
+            background:#f4f4f4;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Member CRUD Operation</h2>
+
+<input type="text" id="name" placeholder="Name">
+<input type="email" id="email" placeholder="Email">
+<button onclick="addOrUpdate()">Save</button>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+</table>
+
+<script>
+let members = [
+    {id:1,name:"Dharani",email:"dharani@gmail.com"},
+    {id:2,name:"Kavin",email:"kavin@gmail.com"},
+    {id:3,name:"Priya",email:"priya@gmail.com"},
+    {id:4,name:"Arun",email:"arun@gmail.com"},
+    {id:5,name:"Nisha",email:"nisha@gmail.com"}
+];
+
+let editId = null;
+
+function renderTable(){
+    let html = "";
+
+    members.forEach(member=>{
+        html += `
+        <tr>
+            <td>${member.id}</td>
+            <td>${member.name}</td>
+            <td>${member.email}</td>
+            <td>
+                <button onclick="editMember(${member.id})">
+                    Edit
+                </button>
+
+                <button onclick="deleteMember(${member.id})">
+                    Delete
+                </button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("tableBody").innerHTML = html;
+}
+
+function addOrUpdate(){
+
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+
+    if(name==="" || email===""){
+        alert("Fill all fields");
+        return;
+    }
+
+    if(editId){
+
+        const member = members.find(m=>m.id===editId);
+
+        member.name = name;
+        member.email = email;
+
+        editId = null;
+
+    }else{
+
+        const newMember = {
+            id: members.length
+                ? Math.max(...members.map(m=>m.id))+1
+                : 1,
+            name,
+            email
+        };
+
+        members.push(newMember);
+    }
+
+    document.getElementById("name").value="";
+    document.getElementById("email").value="";
+
+    renderTable();
+}
+
+function editMember(id){
+
+    const member = members.find(m=>m.id===id);
+
+    document.getElementById("name").value = member.name;
+    document.getElementById("email").value = member.email;
+
+    editId = id;
+}
+
+function deleteMember(id){
+
+    members = members.filter(m=>m.id!==id);
+
+    renderTable();
+}
+
+renderTable();
+</script>
+
+</body>
+</html>   
